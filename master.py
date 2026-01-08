@@ -71,7 +71,6 @@ def main():
         # Handshake: HELLO -> espero 1 línea de respuesta
         for path, proc in procs:
             proc.stdin.write("HELLO\n")
-            proc.stdin.flush()
 
         for path, proc in procs:
             reply = read_line_with_timeout(proc, args.timeout)
@@ -87,7 +86,6 @@ def main():
             try:
                 if proc.stdin:
                     proc.stdin.write("END\n")
-                    proc.stdin.flush()
                     proc.stdin.close()
             except Exception:
                 pass

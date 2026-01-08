@@ -5,7 +5,7 @@ def main():
     for line in sys.stdin:
         line = line.strip()
         if line == "HELLO":
-            print("soy a", flush=True)
+            print("soy a")
         elif line == "END":
             return
 

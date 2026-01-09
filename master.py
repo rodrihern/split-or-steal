@@ -1,32 +1,11 @@
 import argparse
 import sys
 import subprocess
-import selectors
+
 from pathlib import Path
-
-def read_line_with_timeout(proc: subprocess.Popen, timeout_s: float) -> str | None:
-    """
-    Espera hasta timeout_s a que haya una línea en stdout del proceso.
-    Devuelve la línea (sin '\n') o None si hubo timeout/EOF.
-    """
-    assert proc.stdout is not None
-    assert proc.stdin is not None
+import utils
 
 
-    sel = selectors.DefaultSelector()
-    sel.register(proc.stdout, selectors.EVENT_READ)
-
-    events = sel.select(timeout=timeout_s)
-    sel.unregister(proc.stdout)
-    sel.close()
-
-    if not events:
-        return None  # timeout
-
-    line = proc.stdout.readline()
-    if line == "":
-        return None  # EOF
-    return line.rstrip("\n")
 
 def spawn_player(path: str) -> subprocess.Popen:
     # Usamos el mismo intérprete que corre el master + "-u" para no buffer
@@ -73,7 +52,7 @@ def main():
             proc.stdin.write("HELLO\n")
 
         for path, proc in procs:
-            reply = read_line_with_timeout(proc, args.timeout)
+            reply = utils.read_line_with_timeout(proc, args.timeout)
             if reply is None:
                 print(f"[ERROR] {path} no respondió a tiempo", file=sys.stderr)
                 continue

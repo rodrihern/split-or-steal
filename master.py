@@ -1,26 +1,11 @@
 import argparse
 import sys
-import subprocess
-
 from pathlib import Path
 import utils
 
 
-
-def spawn_player(path: str) -> subprocess.Popen:
-    # Usamos el mismo intérprete que corre el master + "-u" para no buffer
-    return subprocess.Popen(
-        [sys.executable, "-u", path],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,      # trabaja con str, no bytes
-        bufsize=1,      # line-buffered (ayuda con pipes)
-    )
-
-
-
 def main():
+    # Parsing arguments
     parser = argparse.ArgumentParser()
     parser.add_argument("-n", "--rounds", type=int, required=True, help="number of rounds per match")
     parser.add_argument("-p", "--pot", type=int, default=2, help="pot size (default: 2)")
@@ -30,54 +15,25 @@ def main():
     args = parser.parse_args()
 
     if len(args.players) < 2:
-        parser.error("Necesitás al menos 2 players")
+        parser.error("You need at least 2 players")
 
     # Validación simple de paths
     for p in args.players:
         if not Path(p).is_file():
-            parser.error(f"No existe el archivo: {p}")
+            parser.error(f"No file with path: {p}")
 
     print(f"rounds={args.rounds} pot={args.pot} players={args.players}")
 
-    procs = []
-    try:
-        # Spawn
-        for p in args.players:
-            proc = spawn_player(p)
+    score = utils.play_game(args.players[0], args.players[1], args.rounds, args.pot, args.timeout)
+   
+    print("----Score----")
+    print(f"Player 1: {score[0]}")
+    print(f"Player 2: {score[1]}")
 
-            procs.append((p, proc))
 
-        # Handshake: HELLO -> espero 1 línea de respuesta
-        for path, proc in procs:
-            proc.stdin.write("HELLO\n")
 
-        for path, proc in procs:
-            reply = utils.read_line_with_timeout(proc, args.timeout)
-            if reply is None:
-                print(f"[ERROR] {path} no respondió a tiempo", file=sys.stderr)
-                continue
-            print(f"{path} -> {reply}")
-            
 
-    finally:
-        # Cierre prolijo
-        for _, proc in procs:
-            try:
-                if proc.stdin:
-                    proc.stdin.write("END\n")
-                    proc.stdin.close()
-            except Exception:
-                pass
 
-        for _, proc in procs:
-            try:
-                proc.wait(timeout=0.5)
-            except Exception:
-                proc.terminate()
-                try:
-                    proc.wait(timeout=0.5)
-                except Exception:
-                    proc.kill()
 
 if __name__ == "__main__":
     main()

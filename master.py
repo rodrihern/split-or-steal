@@ -24,11 +24,27 @@ def main():
 
     print(f"rounds={args.rounds} pot={args.pot} players={args.players}")
 
-    score = utils.play_game(args.players[0], args.players[1], args.rounds, args.pot, args.timeout)
-   
-    print("----Score----")
-    print(f"Player 1: {score[0]}")
-    print(f"Player 2: {score[1]}")
+    scores: list[int] = [0] * len(args.players)
+
+    # I want the players to play each other as well
+    for i, p1 in enumerate(args.players):
+        for j, p2 in enumerate(args.players[i:], start=i):
+            score = utils.play_game(p1, p2, args.rounds, args.pot, args.timeout)
+
+            scores[i] += score[0]
+            scores[j] += score[1]
+        
+            print("----Score----")
+            print(f"{p1}: {score[0]}")
+            print(f"{p2}: {score[1]}")
+            print("-------------")
+
+    print("\n\n---- FINAL SCORES ----")
+
+    for i, player in enumerate(args.players):
+        print(f"{player} -> {scores[i]}")
+
+
 
 
 

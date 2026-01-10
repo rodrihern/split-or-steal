@@ -53,8 +53,9 @@ def cleanup(proc: subprocess.Popen):
             proc.kill()
         
 
-def play_game(path1: str, path2: str, rounds: int, pot: int, timeout: float ) -> list[int | float]:
-    score1, score2 = 0, 0
+def play_game(path1: str, path2: str, rounds: int, pot: int, timeout: float ) -> list[int]:
+    score1: int = 0
+    score2: int = 0
 
     
     try:
@@ -70,8 +71,8 @@ def play_game(path1: str, path2: str, rounds: int, pot: int, timeout: float ) ->
             move1 = read_line_with_timeout(player1, timeout)
             move2 = read_line_with_timeout(player2, timeout)
             if move1 == "split" and move2 == "split":
-                score1 += pot / 2
-                score2 += pot / 2
+                score1 += pot // 2
+                score2 += pot // 2
             elif move1 == "split" and move2 == "steal":
                 score2 += pot
             elif move1 == "steal" and move2 == "split":

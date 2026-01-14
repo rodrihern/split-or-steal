@@ -35,13 +35,10 @@ def spawn_player(path: str) -> subprocess.Popen:
 
 def cleanup(proc: subprocess.Popen): 
     try:
-        if proc.stdin:
-            proc.stdin.write("END\n")
+        if proc.stdin and not proc.stdin.closed:
             proc.stdin.close()
-            
     except Exception:
         pass
-
 
     try:
         proc.wait(timeout=0.5)
@@ -66,7 +63,6 @@ def play_game(path1: str, path2: str, rounds: int, pot: int, timeout: float ) ->
             return [0, 0] # no contest
 
         # game logic
-        print("P1   vs   P2")
         for i in range(0, rounds):
             move1 = read_line_with_timeout(player1, timeout)
             move2 = read_line_with_timeout(player2, timeout)
@@ -81,19 +77,26 @@ def play_game(path1: str, path2: str, rounds: int, pot: int, timeout: float ) ->
                 # invalid move, game is no contest
                 return [0, 0]
 
-            print(move1 + "  " + move2)
+            # verbose
+            # print(move1 + "  " + move2)
 
             # tell the players what the other guy did (wake them up)
-            if i < rounds-1:
-                player1.stdin.write(move2)
-                player2.stdin.write(move1)
-            else:
-                player1.stdin.write("")
-                player2.stdin.write("")
+            try:
+                if i < rounds-1:
+                    player1.stdin.write(move2 + "\n")
+                    player1.stdin.flush()
+                    player2.stdin.write(move1 + "\n")
+                    player2.stdin.flush()
+                else:
+                    player1.stdin.write("\n")
+                    player1.stdin.flush()
+                    player2.stdin.write("\n")
+                    player2.stdin.flush()
+            except (BrokenPipeError, OSError):
+                # One or both players exited early, that's ok
+                pass
 
         # the game is over
-        player1.stdin
-        
         return [score1, score2]
     
     finally:
@@ -101,3 +104,5 @@ def play_game(path1: str, path2: str, rounds: int, pot: int, timeout: float ) ->
             cleanup(player1)
         if player2:
             cleanup(player2)
+
+

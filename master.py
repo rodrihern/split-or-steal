@@ -2,7 +2,20 @@ import argparse
 import sys
 from pathlib import Path
 import utils
+from dataclasses import dataclass
+from pathlib import Path
 
+@dataclass
+class Player:
+    path: str
+    score: int = 0
+
+    @property
+    def name(self):
+        return Path(self.path).stem
+    
+    def __str__(self) -> str:
+        return f"{self.name} -> {self.score}"
 
 def main():
     # Parsing arguments
@@ -24,25 +37,26 @@ def main():
 
     print(f"rounds={args.rounds} pot={args.pot} players={args.players}")
 
-    scores: list[int] = [0] * len(args.players)
+    players = [Player(p) for p in args.players]
 
     # I want the players to play each other as well
-    for i, p1 in enumerate(args.players):
-        for j, p2 in enumerate(args.players[i:], start=i):
-            score = utils.play_game(p1, p2, args.rounds, args.pot, args.timeout)
+    for i, p1 in enumerate(players):
+        for p2 in players[i:]:
+            score = utils.play_game(p1.path, p2.path, args.rounds, args.pot, args.timeout)
 
-            scores[i] += score[0]
-            scores[j] += score[1]
-        
             print("----Score----")
-            print(f"{p1}: {score[0]}")
-            print(f"{p2}: {score[1]}")
+            print(f"{p1.name}: {score[0]}")
+            print(f"{p2.name}: {score[1]}")
             print("-------------")
+
+            p1.score += score[0]
+            p2.score += score[1]
 
     print("\n\n---- FINAL SCORES ----")
 
-    for i, player in enumerate(args.players):
-        print(f"{player} -> {scores[i]}")
+    ranking = sorted(players, key=lambda p: p.score, reverse=True)
+    for k, p in enumerate(ranking, start=1):
+        print(f"{k}. {p}")
 
 
 

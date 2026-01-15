@@ -2,7 +2,7 @@
 
 ## Overview
 
-Split or Steal is a competitive game where different AI strategies battle against each other to determine which approach is most effective. Each player (strategy) competes in a round-robin tournament to maximize their score against all other competitors.
+The idea of this tournament is to determine which approaches for the game `split or steal' are better
 
 ### The Game
 
@@ -18,7 +18,7 @@ This creates the classic **Prisoner's Dilemma** scenario where individual incent
 
 ### Tournament Structure
 
-- All players compete against each other in a round-robin format
+- All players compete against each other and against themselves in a round-robin format
 - Each matchup runs for a configurable number of rounds
 - Players accumulate scores across all their matches
 - Final rankings determine the best strategies
@@ -34,7 +34,7 @@ The goal is to discover which strategy performs best overall. Will it be:
 ## Running the Tournament
 
 ```bash
-python master.py -n 100 players/stealer.py players/spliter.py players/titfortat.py
+python master.py -n 100 ./players/*.py
 ```
 
 Options:

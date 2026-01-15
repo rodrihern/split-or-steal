@@ -1,17 +1,13 @@
 import sys
 
+
 def main():
-    """
-    Suspicious Tit for Tat: Starts with steal instead of split,
-    then copies opponent's moves.
-    """
+    # Strategy: Tit for tat but starts with steal instead of split
     print("steal")
-    
     while True:
         move = sys.stdin.readline().strip()
         if move == "":
             break
-        
         print(move)
 
 
